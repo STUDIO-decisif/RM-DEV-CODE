@@ -1,0 +1,23 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Configure XNS_1 (Debug)",
+            "type": "process",
+            "command": "cmake",
+            "args": ["--preset", "Debug"],
+            "options": {"cwd": "${workspaceFolder}"},
+            "problemMatcher": []
+        },
+        {
+            "label": "Build XNS_1 (Debug)",
+            "type": "process",
+            "command": "cmake",
+            "args": ["--build", "--preset", "Debug", "--target", "XNS_1"],
+            "options": {"cwd": "${workspaceFolder}"},
+            "dependsOn": "Configure XNS_1 (Debug)",
+            "group": {"kind": "build", "isDefault": true},
+            "problemMatcher": "$gcc"
+        }
+    ]
+}

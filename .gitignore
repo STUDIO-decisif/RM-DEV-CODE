@@ -1,0 +1,7 @@
+# Local build output and editor caches
+**/build/
+**/compile_commands.json
+**/mx.scratch/
+**/.cache/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,129 @@
+.xy.monitor-arm {
+  --arm-rail: clamp(34px, 2.75cqw, 48px);
+  display: grid;
+  grid-template-columns: var(--arm-rail) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  top: max(7.1cqh, 42px);
+  right: 2.48cqw;
+  bottom: calc(max(4.75cqh, 34px) + var(--ring-size) + 1.35cqh);
+  height: auto;
+  background: #171b19;
+  color: #dfe4df;
+  z-index: 2;
+  font: clamp(12px, min(.95cqw, 1.6cqh), 17px)/1.3 "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.arm-view {
+  position: relative;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 27px;
+  grid-template-rows:27px minmax(0,1fr);
+  min-width: 0;
+  min-height: 0;
+  background: #003c08;
+}
+#arm-plane {
+  grid-area:2 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: default;
+}
+.arm-axis { position:relative; min-width:0; min-height:0; background:#101b12; }
+.arm-axis-x { grid-area:1 / 1; container-type:size; }
+.arm-axis-y { grid-area:2 / 2; }
+.arm-axis .channel { position:relative;width:100%;height:100%; }
+.arm-axis .track { --thumb-width:19px; --thumb-height:9px; }
+.arm-axis .readout-values,.arm-axis .servo-name { display:none; }
+.arm-axis-x .channel {
+  position:absolute;left:50%;top:50%;
+  width:100cqh;height:100cqw;
+  transform:translate(-50%,-50%) rotate(90deg);
+}
+.xy .arm-axis input { background:transparent;padding:0;border:0;height:100%;width:min(100%,44px); }
+#start-arm {
+  position: absolute;
+  top: calc(27px + .4rem);
+  right: calc(27px + .4rem);
+  min-height: 32px;
+  padding: 0 .7em;
+  border-color: #6e8b70;
+  background: #223825;
+  color: #e1efd9;
+  white-space: nowrap;
+}
+.arm-tools {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-width: 0;
+  padding: .75em;
+  gap: .65em;
+  overflow: auto;
+  background: #141916;
+}
+.arm-tools[hidden] { display: none; }
+#arm-mode { color: #b2bdb6; }
+.arm-pair, #arm-target label { display: flex; align-items: center; gap: .4em; }
+#arm-target { display: grid; gap: .42em; }
+#arm-target label { color: #bfc9c2; }
+.xy button, .xy select, .xy input, #arm-settings button {
+  background: #222925;
+  border: 1px solid #3b453f;
+  color: inherit;
+  border-radius: 2px;
+  font: inherit;
+  height: 2.5em;
+  min-width: 0;
+  padding: 0 .55em;
+}
+.xy select { flex: 1; }
+#arm-target input {
+  width: 0;
+  flex: 1;
+  text-align: right;
+  height: 2.1em;
+  background: #101411;
+  appearance: textfield;
+}
+#arm-target input::-webkit-inner-spin-button { appearance: none; }
+.xy button:disabled { opacity: .45; }
+.xy button:hover, #arm-settings button:hover { border-color: #889e8b; }
+.xy button:active { background: #33483b; }
+#expand-arm {
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 100%;
+  height: var(--arm-rail);
+  padding: 0;
+  border: 0;
+  background: #171b19;
+  color: #c0daa9;
+  font: 1.75rem/1 system-ui, sans-serif;
+}
+#expand-arm:focus-visible { outline-offset: -3px; }
+#expand-arm[aria-expanded="true"] span { rotate: 180deg; }
+#arm-target button { color: #d8efc9; background: #244228; border-color: #345e37; }
+#stop-arm { color: var(--orange); background: #20150f; border-color: var(--orange); font-weight: 600; min-height: 2.65em; }
+#stop-arm:active { background: #372219; }
+#arm-status { padding: .5em 0; color: #bdd0bb; }
+#arm-status.warn, #config-error { color: var(--orange); }
+.xy.monitor-arm.expanded {
+  inset: 5% 5% 3%;
+  width: auto;
+  z-index: 10;
+  font-size: clamp(13px, 1.15vw, 19px);
+  grid-template-columns: var(--arm-rail) clamp(8.5rem, 20cqw, 14rem) minmax(0, 1fr);
+}
+#arm-settings { width: min(44rem,94vw); max-height: 90dvh; overflow: auto; background: #171b19; color: #e4eee6; border: 1px solid #526a58; font: 14px/1.5 system-ui,sans-serif; }
+#arm-settings::backdrop { background: #000b; }
+#arm-settings p { margin: .5em 0; }
+#arm-config { width: 100%; height: 33vh; background: #101411; color: #e4eee6; font: 13px/1.4 monospace; }
+#config-error { display: block; min-height: 1.5em; }
+@media (max-width: 600px) {
+  .xy.monitor-arm.expanded { inset: 6% 1% 2%; }
+  .arm-pair { flex-wrap: wrap; }
+}

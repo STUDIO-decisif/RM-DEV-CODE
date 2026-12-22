@@ -1,0 +1,13 @@
+{
+    "cmake.cmakePath": "cmake",
+    "cmake.useCMakePresets": "always",
+    "cmake.configureOnOpen": true,
+    "C_Cpp.intelliSenseEngine": "disabled",
+    "stm32cube-ide-clangd.path": "cube",
+    "stm32cube-ide-clangd.arguments": [
+        "starm-clangd",
+        "--query-driver=**/arm-none-eabi-gcc*,**/arm-none-eabi-g++*",
+        "--compile-commands-dir=${workspaceFolder}/build/Debug"
+    ],
+    "cmake.preferredGenerators": ["Ninja"]
+}

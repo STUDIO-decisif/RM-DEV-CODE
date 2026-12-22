@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MENG CTRL v1.3</title>
+<link rel="stylesheet" href="console.css">
+<script defer src="console.js"></script>
+<script defer src="glass-thumb.js"></script>
+<script defer src="touch-sliders.js"></script>
+<link rel="stylesheet" href="arm.css">
+<link rel="stylesheet" href="vehicle.css">
+<script defer src="kinematics.js"></script>
+<script defer src="servo-motion.js"></script>
+<script defer src="vehicle-model.js"></script>
+<script defer src="bluetooth.js"></script>
+<script defer src="vehicle.js"></script>
+<script defer src="arm.js"></script>
+<body>
+<svg class="lens-definitions" width="0" height="0" aria-hidden="true">
+  <defs>
+    <linearGradient id="slider-glass-edge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop stop-color="#eef4ff" stop-opacity=".66"/>
+      <stop offset=".30" stop-color="#eef4ff" stop-opacity=".26"/>
+      <stop offset=".62" stop-color="#eef4ff" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#eef4ff" stop-opacity=".32"/>
+    </linearGradient>
+  </defs>
+  <filter id="slider-glass-optics" x="0" y="0" width="46" height="10"
+          filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feImage id="slider-glass-map" x="0" y="0" width="46" height="10"
+             preserveAspectRatio="none" result="offsets"/>
+    <feDisplacementMap in="SourceGraphic" in2="offsets" scale="-13"
+                       xChannelSelector="R" yChannelSelector="G" result="reflection"/>
+    <feColorMatrix in="offsets" type="matrix" result="rim"
+                   values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 .20 0 0"/>
+    <feComposite in="reflection" in2="rim" operator="in" result="rim-reflection"/>
+    <feColorMatrix in="transmission" type="saturate" values="2.8" result="strong-spectrum"/>
+    <feColorMatrix in="offsets" type="matrix" result="dispersion-edge"
+                   values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 .72 0 0"/>
+    <feComposite in="strong-spectrum" in2="dispersion-edge" operator="in" result="edge-spectrum"/>
+    <feComposite in="edge-spectrum" in2="transmission" operator="over" result="dispersed-transmission"/>
+    <feBlend in="dispersed-transmission" in2="rim-reflection" mode="screen"/>
+  </filter>
+</svg>
+<main class="console" aria-label="MENG CTRL">
+  <div class="frame" aria-hidden="true"></div>
+  <div class="toolbar">
+    <div class="release-brand" role="img" aria-label="STUDIO Décisif · 蒙的全队">
+      <span class="brand-mark brand-studio"><img src="assets/brand.png" alt="" aria-hidden="true"></span>
+      <span class="brand-mark brand-team"><img src="assets/brand.png" alt="" aria-hidden="true"></span>
+    </div>
+    <output id="vehicle-status" role="status">Simulation</output>
+    <button id="link-arm" type="button">Connect Bluetooth</button>
+    <button id="motor-enable" type="button" aria-pressed="false" disabled>Enable Motors</button>
+    <button id="servo-enable" type="button" aria-pressed="false" disabled>Disable Servo</button>
+    <button id="vehicle-stop" type="button">Stop</button>
+    <button class="menu-toggle" type="button" popovertarget="console-setting" aria-label="Display Settings" title="Display Settings">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div id="console-setting" class="console-popover" popover="auto">
+    <button id="fullscreen" type="button">Full Screen</button>
+    <button id="vehicle-settings" type="button">Vehicle Settings</button>
+    <button id="direct-servo" type="button" disabled>Direct Servo</button>
+    <div class="drive-transparency-setting">
+      <label for="drive-max-duty">Max Drive PWM</label>
+      <output for="drive-max-duty" id="drive-max-duty-value">40%</output>
+      <input id="drive-max-duty" type="range" min="1" max="100" step="1" value="40">
+    </div>
+    <div class="drive-transparency-setting">
+      <label for="climb-max-duty">Max Climb PWM</label>
+      <output for="climb-max-duty" id="climb-max-duty-value">25%</output>
+      <input id="climb-max-duty" type="range" min="1" max="100" step="1" value="25">
+    </div>
+    <div class="drive-transparency-setting">
+      <label for="arm-base-speed">Arm Base Speed</label>
+      <output id="arm-base-speed-value" for="arm-base-speed">900 µs/s</output>
+      <input id="arm-base-speed" data-servo-speed="base" type="range" min="10" max="4000" step="any" value="900">
+    </div>
+    <div class="drive-transparency-setting">
+      <label for="mineral-speed">Mineral Preset Speed</label>
+      <output id="mineral-speed-value" for="mineral-speed">900 µs/s</output>
+      <input id="mineral-speed" type="range" min="200" max="3000" step="10" value="900">
+    </div>
+    <div class="drive-transparency-setting">
+      <label for="shoulder-speed">Shoulder PWM Speed</label>
+      <output id="shoulder-speed-value" for="shoulder-speed">1800 µs/s</output>
+      <input id="shoulder-speed" data-servo-speed="shoulder" type="range" min="10" max="4000" step="any" value="1800">
+    </div>
+    <div class="drive-transparency-setting">
+      <label for="elbow-speed">Elbow PWM Speed</label>
+      <output id="elbow-speed-value" for="elbow-speed">1800 µs/s</output>
+      <input id="elbow-speed" data-servo-speed="elbow" type="range" min="10" max="4000" step="any" value="1800">
+    </div>
+    <div class="drive-transparency-setting">
+      <label for="gripper-speed">Gripper PWM Speed</label>
+      <output id="gripper-speed-value" for="gripper-speed">1100 µs/s</output>
+      <input id="gripper-speed" data-servo-speed="grip" type="range" min="10" max="4000" step="any" value="1100">
+    </div>
+    <div class="drive-transparency-setting">
+      <label for="bucket-speed">Bucket PWM Speed</label>
+      <output id="bucket-speed-value" for="bucket-speed">600 µs/s</output>
+      <input id="bucket-speed" data-servo-speed="bucket" type="range" min="10" max="4000" step="any" value="600">
+    </div>
+    <div class="drive-transparency-setting">
+      <label for="drive-transparency">Joystick Transparency</label>
+      <output for="drive-transparency" id="drive-transparency-value">30%</output>
+      <input id="drive-transparency" type="range" min="30" max="100" step="1" value="30">
+    </div>
+  </div>
+
+  <div class="mineral-shortcuts" role="group" aria-label="Mineral arm positions">
+    <button type="button" data-arm-pwm="1320,1560" aria-label="Low mineral" title="Low mineral · S1 1320 µs · S2 1560 µs">LOW</button>
+    <button type="button" data-arm-pwm="1500,1010" aria-label="Medium mineral" title="Medium mineral · S1 1500 µs · S2 1010 µs">MID</button>
+    <button type="button" data-arm-pwm="1950,500" aria-label="High mineral" title="High mineral · S1 1950 µs · S2 500 µs">HIGH</button>
+    <button type="button" data-arm-pwm="1440,1160" aria-label="Custom pose" title="Pose · S1 1440 µs · S2 1160 µs">POSE</button>
+    <button type="button" id="home-shortcut" title="Slow arm return to Home">HOME</button>
+  </div>
+  <section class="monitor monitor-video" aria-label="Drive and climb status">
+    <div class="motor-scope">
+      <div><span>Drive PWM</span><output id="wheel-output">0 · 0 · 0 · 0 · 0 · 0</output></div>
+      <div><span>Climb PWM</span><output id="lift-output">0 · 0</output></div>
+    </div>
+  </section>
+  <section class="monitor monitor-arm xy" aria-label="Robot arm XY control">
+    <button type="button" id="expand-arm" aria-controls="arm-tools" aria-expanded="false"
+            aria-label="Expand arm controls" title="Expand arm controls"><span aria-hidden="true">›</span></button>
+    <div id="arm-tools" class="arm-tools" hidden>
+      <span id="arm-mode"></span>
+      <form id="arm-target">
+        <label>X <input id="arm-x" type="number" step="any" required aria-label="Target X in millimeters"> mm</label>
+        <label>Y <input id="arm-y" type="number" step="any" required aria-label="Target Y in millimeters"> mm</label>
+        <button>Move</button>
+      </form>
+      <div class="arm-pair"><select id="arm-preset" aria-label="Arm preset"></select><button id="go-preset">Go</button></div>
+      <button id="settings-arm">Calibrate XY</button>
+      <button id="stop-arm">Stop Arm</button>
+      <output id="arm-status" role="status"></output>
+    </div>
+    <div class="arm-view">
+      <div id="arm-axis-x" class="arm-axis arm-axis-x"></div>
+      <div id="arm-axis-y" class="arm-axis arm-axis-y"></div>
+      <canvas id="arm-plane" aria-label="Arm workspace. Drag the orange target or use I, J, K and L to move the gripper."
+              aria-keyshortcuts="I J K L"></canvas>
+      <button id="start-arm" type="button" hidden>Set Home</button>
+    </div>
+  </section>
+  <dialog id="arm-settings">
+    <h2>Arm Calibration</h2>
+    <p>Stop Arm cancels queued moves and holds the last commanded PWM.</p>
+    <p>Use mm for dimensions and XY, degrees for angles, and µs for PWM. The shoulder pivot is the origin. X is forward and Y is up.</p>
+    <p>upper and fore measure from the shoulder to the elbow and from the elbow to the inner wrist pivot. The nominal lengths are 200 and 120 mm. The upper arm uses a 40 mm parallelogram link.</p>
+    <p>wristLink spans the inner and outer wrist pivots (40 mm). tool offsets the grip point from the outer pivot ([40, 0] mm). In fourbar mode the forearm angle selects the parallel or crossed linkage. Legacy horizontal and forearm modes keep the tool level or follow the forearm.</p>
+    <p>Set the shoulder and elbow channels in that order. Each calibration map takes [drive angle, PWM] in ascending angle order. Elbow drive angle equals relative elbow angle plus elbowCoupling × shoulder angle. Use 0 for a relative angle or 1 for an absolute forearm angle.</p>
+    <p>Recorded home is 1880 µs at the vertical shoulder and 1320 µs at the level forearm. The shoulder's 720 µs low pose is a reference point. The other angle-map values are estimates based on a 1.5:1 reduction and about 120° of travel. Use measured angles, limits, and coupling for live XY.</p>
+    <p>Shoulder and elbow PWM rates are adjustable in Display Settings. The diagram estimates the commanded motion. Compatible firmware interpolates PWM locally. pulseStepLimit applies to legacy firmware. Use [xmin, xmax, ymin, ymax] for each forbidden region.</p>
+    <p>Set named coordinates under positions or use null for unused presets. Home is required. Set calibrated to true after verifying channels, linkage, and limits. Start the arm in a verified pose.</p>
+    <textarea id="arm-config" aria-label="Arm calibration JSON" spellcheck="false"></textarea>
+    <output id="config-error" role="status"></output>
+    <div><button id="apply-arm">Save Configuration</button><button id="cancel-arm">Close</button></div>
+  </dialog>
+  <dialog id="direct-servo-dialog" aria-labelledby="direct-servo-title">
+    <h2 id="direct-servo-title">Direct Servo</h2>
+    <p>Press Send to apply a verified PWM. Off releases the servo output and may release its load.</p>
+    <div id="direct-servo-rows"></div>
+    <output id="direct-servo-status" role="status" aria-live="polite"></output>
+    <button id="direct-servo-off-all" class="servo-off" type="button" disabled>Disable All PWM</button>
+    <button id="direct-servo-close" type="button">Close</button>
+  </dialog>
+  <dialog id="vehicle-config-dialog" aria-labelledby="vehicle-config-title">
+    <h2 id="vehicle-config-title">Vehicle Settings</h2>
+    <p>Wheel order is front left, front right, rear left, rear right, middle left, middle right. Default: M1, M2, M5, M6, M3, M4. Drive PWM is displayed in M1–M6 order. Climber order is M9 (A), M10 (B).</p>
+    <p>Use the physical servo port numbers. start is the initial pulse. Set each mechanism’s limits and direction.</p>
+    <textarea id="vehicle-config" aria-label="Vehicle settings JSON" spellcheck="false"></textarea>
+    <output id="vehicle-config-error" role="status"></output>
+    <div><button id="vehicle-apply" type="button">Save Settings</button><button id="vehicle-cancel" type="button">Close</button></div>
+  </dialog>
+
+  <div class="turn turn-arm" data-turn="arm" data-value="180" role="slider" tabindex="0"
+       title="Arm Rotation (Q / E)" aria-label="Arm Rotation" aria-keyshortcuts="Q E"
+       aria-valuemin="0" aria-valuemax="180" aria-valuenow="180">
+    <svg class="turn-ring" viewBox="0 0 560 560" aria-hidden="true">
+      <defs>
+        <linearGradient id="arm-paper" x1="0" x2="1">
+          <stop offset=".6" stop-color="var(--shade)"/>
+          <stop offset="1" stop-color="var(--light)"/>
+        </linearGradient>
+        <g id="arm-type" text-anchor="middle">
+          <g class="turn-marks"></g>
+          <text class="angle-now" x="516" y="280" dy=".345em"></text>
+        </g>
+        <mask id="arm-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="560" height="560">
+          <rect width="560" height="560" fill="white"/>
+          <use href="#arm-type" fill="black"/>
+        </mask>
+      </defs>
+      <g mask="url(#arm-cut)">
+        <circle cx="280" cy="280" r="238" fill="none" stroke="url(#arm-paper)" stroke-width="84"/>
+        <use href="#arm-type" y="1.05" fill="#9aba6c" opacity=".35"/>
+      </g>
+    </svg>
+  </div>
+  <div id="drive-stick" class="drive-stick" role="group" tabindex="0"
+       title="WASD · Tap Shift to toggle speed or hold it to boost"
+       aria-label="Translation. Drag or use WASD. Shift enables full speed."
+       aria-keyshortcuts="W A S D Shift+W Shift+A Shift+S Shift+D">
+    <div class="drive-ring"></div>
+    <div class="drive-knob" aria-hidden="true"><div class="drive-fill"></div></div>
+    <output id="drive-vector" class="vector">X 0, Y 0</output>
+  </div>
+
+  <section id="preview-sliders" class="preview-sliders" aria-label="Gripper and Bucket"></section>
+  <div id="direction-stick" class="drive-stick direction-stick" role="group" tabindex="0"
+       data-axis="turn" aria-label="Turn. Drag or use Left and Right."
+       aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown">
+    <span class="direction-caption direction-caption-side" aria-hidden="true">TURN</span>
+    <div class="direction-face" aria-hidden="true">
+      <div class="direction-track direction-track-horizontal"><span>L</span><span>R</span></div>
+      <div class="direction-track direction-track-vertical"><span>UP</span><span>DOWN</span></div>
+    </div>
+    <div class="drive-knob direction-knob" aria-hidden="true"></div>
+  </div>
+  <label class="direction-mode">
+    <span aria-hidden="true">Turn</span>
+    <input id="direction-mode" type="checkbox" role="switch" aria-label="Climb Mode" autocomplete="off">
+    <span aria-hidden="true">Climb</span>
+  </label>
+</main>
+
+<template id="servo-preview">
+  <div class="channel">
+    <div class="track">
+      <div class="range-control">
+        <input type="range" aria-orientation="vertical" min="500" max="2500" step="10" value="1500">
+        <span class="range-lens" aria-hidden="true">
+          <svg>
+            <g class="lens-scene">
+              <rect class="lens-scene-bg" x="-8" y="-8"/>
+              <rect class="lens-scene-rail" fill="none"/>
+            </g>
+            <polygon class="lens-outline" fill="none" stroke="url(#slider-glass-edge)" stroke-width="2"/>
+          </svg>
+        </span>
+      </div>
+      <div class="metrics readout-values">
+        <output class="target" aria-label="PWM in microseconds"></output>
+      </div>
+    </div>
+    <span class="servo-name"></span>
+  </div>
+</template>
+</body>
+</html>
