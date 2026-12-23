@@ -148,7 +148,7 @@ The default S3 range is 500–2500 µs, S4 is 1150–2110 µs and S5 is 930–20
 Motor PWM is configured at 20 kHz and servo PWM at 50 Hz, based on the 72 MHz timer clock. M7/M8 are reserved. Confirm the actual PCB revision, connector labels, direction wiring and supply voltage before connecting equipment.
 
 - Firmware accepts motor frames only after the vehicle handshake and the initial zero-duty frame. Valid motor frames carry a sequence number and CRC-8.
-- A 250 ms motor-frame timeout disables the drive and servo PWM outputs. An independent watchdog also resets the MCU if the main loop stops progressing.
+- A 250 ms motor-frame timeout disables the drive and servo PWM outputs. The independent watchdog (IWDG) is configured in `XNS_1.ioc` and initialized by the CubeMX-generated `Core/Src/iwdg.c`. With the nominal 32 kHz LSI clock, prescaler 16 and reload 999, the timeout is approximately 500 ms. The main loop calls `HAL_IWDG_Refresh(&hiwdg)` after both control tasks return and the system tick advances.
 - The browser sends a servo target and rate. `V OK` acknowledges command acceptance and the controller interpolates the PWM locally. `READ:n` returns the programmed PWM compare value. The firmware has no external joint-angle feedback.
 - Disabling servo PWM can release holding torque. Check arm and climbing-mechanism support, particularly with a suspended load.
 
